@@ -520,7 +520,7 @@
       <div class="clock" id="clock">--:--:--</div>
       <div class="device-status" id="deviceStatus">
         <strong id="devicePercent">0%</strong>
-        <span>of your device screen</span>
+        <span id="deviceStatusLabel">checking battery…</span>
       </div>
       <div class="features">
         <div class="feature">
@@ -665,6 +665,7 @@
     const transactionList = document.querySelector('.transactions');
     const clockElement = document.getElementById('clock');
     const devicePercentElement = document.getElementById('devicePercent');
+    const deviceStatusLabel = document.getElementById('deviceStatusLabel');
     const pageLoader = document.getElementById('pageLoader');
 
     const formatCurrency = value => '₱' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -687,17 +688,40 @@
       clockElement.textContent = formattedTime;
     };
 
-    const updateDevicePercent = () => {
+    const updateDevicePercent = async () => {
+      if (navigator.getBattery) {
+        try {
+          const battery = await navigator.getBattery();
+          const updateBatteryUI = () => {
+            const level = Math.round(battery.level * 100);
+            devicePercentElement.textContent = `${level}%`;
+            deviceStatusLabel.textContent = battery.charging ? 'battery level • charging' : 'battery level';
+          };
+
+          updateBatteryUI();
+          battery.addEventListener('levelchange', updateBatteryUI);
+          battery.addEventListener('chargingchange', updateBatteryUI);
+          return;
+        } catch (error) {
+          console.warn('Battery API not available:', error);
+        }
+      }
+
       const widthPercent = window.screen.width ? Math.min(100, (window.innerWidth / window.screen.width) * 100) : 100;
       const heightPercent = window.screen.height ? Math.min(100, (window.innerHeight / window.screen.height) * 100) : 100;
       const averagePercent = ((widthPercent + heightPercent) / 2).toFixed(1);
       devicePercentElement.textContent = `${averagePercent}%`;
+      deviceStatusLabel.textContent = 'screen usage';
     };
 
     updateClock();
     updateDevicePercent();
     setInterval(updateClock, 1000);
-    window.addEventListener('resize', updateDevicePercent);
+    window.addEventListener('resize', () => {
+      if (!navigator.getBattery) {
+        updateDevicePercent();
+      }
+    });
 
     payBillBtn.addEventListener('click', () => {
       const payee = payeeInput.value.trim();
