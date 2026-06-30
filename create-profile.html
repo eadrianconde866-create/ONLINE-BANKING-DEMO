@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Profile</title>
+  <style>
+    :root {
+      --bg: #0b1b33;
+      --text: #f7f9ff;
+      --accent: #4bb7ff;
+      --panel: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top right, rgba(75, 183, 255, 0.18), transparent 30%),
+                  linear-gradient(160deg, #07121f 0%, #0b1b33 40%, #0b203f 100%);
+      overflow: auto;
+      padding: 32px;
+    }
+
+    .container {
+      width: min(980px, calc(100% - 32px));
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 32px;
+      align-items: start;
+      min-height: calc(100vh - 64px);
+    }
+
+    .hero {
+      z-index: 1;
+      animation: slideInLeft 0.9s ease-out;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 5vw, 4rem);
+      line-height: 1.02;
+      margin-bottom: 24px;
+      letter-spacing: -0.04em;
+    }
+
+    .hero p {
+      color: rgba(247, 249, 255, 0.78);
+      font-size: 1.05rem;
+      line-height: 1.8;
+      margin-bottom: 24px;
+    }
+
+    .page-badge a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      margin-bottom: 24px;
+      display: inline-block;
+    }
+
+    .panel-card {
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 28px;
+      box-shadow: 0 40px 90px rgba(0, 0, 0, 0.16);
+      overflow: hidden;
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      transition: transform 0.35s ease;
+    }
+
+    .panel-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .panel-card header {
+      padding: 28px 28px 12px;
+    }
+
+    .panel-card header h2 {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+    }
+
+    .panel-card header p {
+      color: rgba(247, 249, 255, 0.72);
+      font-size: 0.95rem;
+    }
+
+    .panel-body {
+      padding: 24px 28px 28px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .field-group {
+      display: grid;
+      gap: 10px;
+    }
+
+    .field-group label {
+      color: rgba(247, 249, 255, 0.78);
+      font-size: 0.95rem;
+    }
+
+    .field-group input,
+    .field-group select {
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .field-group input:focus,
+    .field-group select:focus {
+      border-color: rgba(75, 183, 255, 0.65);
+      box-shadow: 0 0 0 4px rgba(75, 183, 255, 0.12);
+    }
+
+    .avatar-box {
+      display: grid;
+      gap: 14px;
+      align-items: center;
+      text-align: center;
+    }
+
+    .avatar-preview {
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid rgba(75, 183, 255, 0.3);
+      display: grid;
+      place-items: center;
+      color: rgba(247, 249, 255, 0.72);
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 14px;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .file-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .actions {
+      display: grid;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .cta-button {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #4bb7ff, #37d4bb);
+      color: #0b1b33;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .cta-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 30px rgba(75, 183, 255, 0.28);
+    }
+
+    .status-bar {
+      padding: 16px 20px;
+      border-radius: 18px;
+      background: rgba(75, 183, 255, 0.14);
+      border: 1px solid rgba(75, 183, 255, 0.24);
+      color: var(--text);
+      display: none;
+    }
+
+    .status-bar.visible {
+      display: block;
+    }
+
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 24px 0;
+      }
+
+      .hero h1 {
+        font-size: 2.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div class="page-badge"><a href="index.html">← Back to login</a></div>
+      <h1>Create your profile</h1>
+      <p>Register a new user profile to access the dashboard, personalize settings, and manage banking securely.</p>
+      <div class="status-bar" id="statusBar">Profile created successfully.</div>
+    </section>
+
+    <article class="panel-card">
+      <header>
+        <h2>Profile registration</h2>
+        <p>Fill in your details and create a secure account.</p>
+      </header>
+      <div class="panel-body">
+        <div class="field-group">
+          <label for="createName">Full name</label>
+          <input id="createName" type="text" placeholder="Alex Rivera">
+        </div>
+        <div class="field-group">
+          <label for="createEmail">Email address</label>
+          <input id="createEmail" type="email" placeholder="alex@example.com">
+        </div>
+        <div class="field-group">
+          <label for="createPhone">Phone number</label>
+          <input id="createPhone" type="tel" placeholder="+63 912 345 6789">
+        </div>
+        <div class="field-group">
+          <button class="cta-button" id="sendCodeBtn" type="button">Send verification code</button>
+        </div>
+        <div class="sms-preview" id="smsPreview">
+          <strong>SMS Preview</strong>
+          <div id="smsPreviewText">Your verification code will appear here once you send it.</div>
+        </div>
+        <div class="field-group">
+          <label for="verificationCode">Verification code</label>
+          <input id="verificationCode" type="text" placeholder="Enter code from SMS">
+        </div>
+        <div class="field-group avatar-box">
+          <label for="profileImage">Upload profile photo</label>
+          <div class="avatar-preview" id="avatarPreview">No photo uploaded</div>
+          <input id="profileImage" class="file-input" type="file" accept="image/*">
+        </div>
+        <div class="field-group">
+          <label for="createPassword">Password</label>
+          <input id="createPassword" type="password" placeholder="••••••••">
+        </div>
+        <div class="field-group">
+          <label for="createConfirmPassword">Confirm password</label>
+          <input id="createConfirmPassword" type="password" placeholder="••••••••">
+        </div>
+        <div class="field-group">
+          <label for="preferredLanguage">Preferred language</label>
+          <select id="preferredLanguage">
+            <option>English</option>
+            <option>Filipino</option>
+            <option>Spanish</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="preferredCurrency">Preferred currency</label>
+          <select id="preferredCurrency">
+            <option>PHP - Philippine Peso</option>
+            <option>USD - US Dollar</option>
+            <option>EUR - Euro</option>
+          </select>
+        </div>
+        <div class="actions">
+          <button class="cta-button" id="createProfileBtn">Create profile</button>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    const createProfileBtn = document.getElementById('createProfileBtn');
+    const sendCodeBtn = document.getElementById('sendCodeBtn');
+    const verificationCodeInput = document.getElementById('verificationCode');
+    const statusBar = document.getElementById('statusBar');
+    const profileImageInput = document.getElementById('profileImage');
+    const avatarPreview = document.getElementById('avatarPreview');
+    const smsPreview = document.getElementById('smsPreview');
+    const smsPreviewText = document.getElementById('smsPreviewText');
+    let profilePhotoData = null;
+    let verificationCode = null;
+    let verificationSent = false;
+
+    const getLocalizedSmsText = (phone, language) => {
+      switch (language) {
+        case 'Filipino':
+          return `Ang verification code ay ipinadala na sa ${phone}. Tingnan ang iyong mensahe.`;
+        case 'Spanish':
+          return `El código de verificación ha sido enviado a ${phone}. Consulte su mensaje.`;
+        default:
+          return `Verification code has been sent to ${phone}. Check your messages.`;
+      }
+    };
+
+    const showStatus = message => {
+      statusBar.textContent = message;
+      statusBar.classList.add('visible');
+      setTimeout(() => statusBar.classList.remove('visible'), 4000);
+    };
+
+    profileImageInput.addEventListener('change', event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        profilePhotoData = reader.result;
+        avatarPreview.style.backgroundImage = `url(${profilePhotoData})`;
+        avatarPreview.textContent = '';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    sendCodeBtn.addEventListener('click', () => {
+      const phone = document.getElementById('createPhone').value.trim();
+      const language = document.getElementById('preferredLanguage').value;
+      if (!phone) {
+        showStatus(language === 'Filipino'
+          ? 'Ilagay ang iyong numero ng telepono bago magpadala ng verification code.'
+          : language === 'Spanish'
+          ? 'Ingrese su número de teléfono antes de enviar el código de verificación.'
+          : 'Enter your phone number before sending the verification code.');
+        return;
+      }
+
+      verificationCode = String(Math.floor(100000 + Math.random() * 900000));
+      verificationSent = true;
+      showStatus(getLocalizedSmsText(phone, language));
+      smsPreviewText.textContent = `${language === 'Filipino' ? 'Code' : language === 'Spanish' ? 'Código' : 'Code'}: ${verificationCode} \nSent from: PeraPulse SMS`; 
+      smsPreview.classList.add('visible');
+      sendCodeBtn.textContent = language === 'Filipino'
+        ? 'Muling padalhan ng verification code'
+        : language === 'Spanish'
+        ? 'Reenviar código de verificación'
+        : 'Resend verification code';
+    });
+
+    createProfileBtn.addEventListener('click', () => {
+      const name = document.getElementById('createName').value.trim();
+      const email = document.getElementById('createEmail').value.trim();
+      const phone = document.getElementById('createPhone').value.trim();
+      const password = document.getElementById('createPassword').value;
+      const confirmPassword = document.getElementById('createConfirmPassword').value;
+
+      if (!name || !email || !phone || !password || !confirmPassword) {
+        showStatus('Please complete every field.');
+        return;
+      }
+
+      if (!verificationSent) {
+        showStatus('Please send the verification code to your phone first.');
+        return;
+      }
+
+      const enteredCode = verificationCodeInput.value.trim();
+      if (!enteredCode) {
+        showStatus('Enter the verification code sent to your phone.');
+        return;
+      }
+
+      if (enteredCode !== verificationCode) {
+        showStatus('Verification code is incorrect.');
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        showStatus('Passwords do not match.');
+        return;
+      }
+
+      const profile = {
+        phoneVerified: true,
+        verificationCodeSentAt: new Date().toISOString(),
+        name,
+        email,
+        phone,
+        password,
+        photo: profilePhotoData,
+        preferredLanguage: document.getElementById('preferredLanguage').value,
+        preferredCurrency: document.getElementById('preferredCurrency').value,
+        createdAt: new Date().toISOString(),
+      };
+
+      localStorage.setItem('userProfile', JSON.stringify(profile));
+      localStorage.setItem('currentUser', JSON.stringify(profile));
+      localStorage.setItem('lastLogin', JSON.stringify({ email: profile.email, timestamp: new Date().toISOString() }));
+      showStatus('Profile created successfully. Redirecting to dashboard...');
+
+      setTimeout(() => {
+        window.location.href = 'dashboard.html';
+      }, 1500);
+    });
+  </script>
+</body>
+</html>

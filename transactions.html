@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transaction History</title>
+  <style>
+    :root {
+      --bg: #0b1b33;
+      --card: rgba(255, 255, 255, 0.12);
+      --text: #f7f9ff;
+      --accent: #4bb7ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top right, rgba(75, 183, 255, 0.18), transparent 30%),
+                  linear-gradient(160deg, #07121f 0%, #0b1b33 40%, #0b203f 100%);
+      overflow: auto;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .scene span {
+      position: absolute;
+      display: block;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      filter: blur(16px);
+      animation: float 12s ease-in-out infinite;
+    }
+
+    .scene span:nth-child(1) { left: 10%; top: 15%; animation-duration: 14s; }
+    .scene span:nth-child(2) { left: 75%; top: 10%; width: 120px; height: 120px; animation-duration: 18s; }
+    .scene span:nth-child(3) { left: 45%; top: 68%; width: 70px; height: 70px; animation-duration: 11s; }
+    .scene span:nth-child(4) { left: 80%; top: 55%; width: 100px; height: 100px; animation-duration: 16s; }
+    .scene span:nth-child(5) { left: 25%; top: 55%; width: 130px; height: 130px; animation-duration: 22s; }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0); opacity: 0.7; }
+      50% { transform: translate(20px, -30px); opacity: 0.4; }
+    }
+
+    .container {
+      position: relative;
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 64px 0;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 32px;
+      align-items: start;
+      min-height: 100vh;
+    }
+
+    .hero {
+      max-width: 560px;
+      z-index: 1;
+      animation: slideInLeft 0.9s ease-out;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 5vw, 4rem);
+      line-height: 1.02;
+      margin-bottom: 24px;
+      letter-spacing: -0.04em;
+    }
+
+    .hero p {
+      color: rgba(247, 249, 255, 0.78);
+      font-size: 1.05rem;
+      line-height: 1.8;
+      margin-bottom: 24px;
+    }
+
+    .page-badge {
+      margin-bottom: 24px;
+    }
+
+    .page-badge a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .panel-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 28px;
+      box-shadow: 0 40px 90px rgba(0, 0, 0, 0.16);
+      overflow: hidden;
+      backdrop-filter: blur(18px);
+      transition: transform 0.35s ease;
+    }
+
+    .panel-card:hover {
+      transform: translateY(-6px);
+    }
+
+    .panel-card header {
+      padding: 28px 28px 12px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .panel-card header h2 {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+    }
+
+    .panel-card header p {
+      color: rgba(247, 249, 255, 0.72);
+      font-size: 0.95rem;
+    }
+
+    .transaction-list {
+      display: grid;
+      gap: 16px;
+      padding: 28px;
+    }
+
+    .transaction {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      padding: 20px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.25s ease;
+    }
+
+    .transaction:hover {
+      transform: translateY(-2px);
+    }
+
+    .transaction-details {
+      display: grid;
+      gap: 6px;
+    }
+
+    .transaction-details strong {
+      font-size: 1rem;
+    }
+
+    .transaction-details span {
+      color: rgba(247, 249, 255, 0.72);
+      font-size: 0.95rem;
+    }
+
+    .transaction-meta {
+      display: grid;
+      gap: 6px;
+      text-align: right;
+    }
+
+    .transaction-meta span {
+      color: rgba(247, 249, 255, 0.64);
+      font-size: 0.92rem;
+    }
+
+    .amount {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .amount.positive {
+      color: #70ffb3;
+    }
+
+    .amount.negative {
+      color: #ff9fa8;
+    }
+
+    .summary-panel {
+      display: grid;
+      gap: 18px;
+      padding: 28px;
+    }
+
+    .summary-card {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+    }
+
+    .summary-card strong {
+      display: block;
+      font-size: 1.7rem;
+      margin-bottom: 8px;
+    }
+
+    .summary-card span {
+      color: rgba(247, 249, 255, 0.74);
+      font-size: 0.95rem;
+    }
+
+    .cta-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+      padding: 0 24px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #4bb7ff, #37d4bb);
+      color: #0b1b33;
+      font-weight: 700;
+      border: none;
+      text-decoration: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .cta-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 30px rgba(75, 183, 255, 0.28);
+    }
+
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 32px 0;
+      }
+
+      .hero h1 {
+        font-size: 2.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <div class="container">
+    <section class="hero">
+      <div class="page-badge">
+        <a href="dashboard.html">← Back to dashboard</a>
+      </div>
+      <h1>Full transaction history</h1>
+      <p>Review every payment, deposit, and transfer with clear status and totals for the month.</p>
+      <div class="summary-panel">
+        <article class="summary-card">
+          <strong>₱12,447.75</strong>
+          <span>Available balance</span>
+        </article>
+        <article class="summary-card">
+          <strong>15</strong>
+          <span>Transactions this month</span>
+        </article>
+        <article class="summary-card">
+          <strong>₱2,194.33</strong>
+          <span>Total outgoing</span>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <article class="panel-card">
+        <header>
+          <div>
+            <h2>Activity feed</h2>
+            <p>Latest transactions, sorted by date and amount.</p>
+          </div>
+          <a href="dashboard.html" class="cta-button">Return to dashboard</a>
+        </header>
+        <div class="transaction-list">
+          <div class="transaction">
+            <div class="transaction-details">
+              <strong>Rent payment</strong>
+              <span>🏠 June 28 • Paid to Landlord</span>
+            </div>
+            <div class="transaction-meta">
+              <span>Completed</span>
+              <span class="amount negative">- ₱1,450.00</span>
+            </div>
+          </div>
+          <div class="transaction">
+            <div class="transaction-details">
+              <strong>Salary deposit</strong>
+              <span>💼 June 27 • Employer deposit</span>
+            </div>
+            <div class="transaction-meta">
+              <span>Completed</span>
+              <span class="amount positive">+ ₱3,250.00</span>
+            </div>
+          </div>
+          <div class="transaction">
+            <div class="transaction-details">
+              <strong>Electricity bill</strong>
+              <span>⚡ June 26 • Auto pay</span>
+            </div>
+            <div class="transaction-meta">
+              <span>Completed</span>
+              <span class="amount negative">- ₱134.20</span>
+            </div>
+          </div>
+          <div class="transaction">
+            <div class="transaction-details">
+              <strong>Subscription</strong>
+              <span>🎧 June 25 • Streaming service</span>
+            </div>
+            <div class="transaction-meta">
+              <span>Completed</span>
+              <span class="amount negative">- ₱16.99</span>
+            </div>
+          </div>
+          <div class="transaction">
+            <div class="transaction-details">
+              <strong>Transfer to savings</strong>
+              <span>💰 June 24 • Internal transfer</span>
+            </div>
+            <div class="transaction-meta">
+              <span>Completed</span>
+              <span class="amount negative">- ₱500.00</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </div>
+  <script>
+    const formatCurrency = value => '₱' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const loadAccountData = () => {
+      const stored = localStorage.getItem('accountData');
+      if (stored) {
+        try { return JSON.parse(stored); } catch (e) { }
+      }
+      return {
+        checking: 12450.75,
+        savings: 8320.90,
+        credit: 4900.00,
+        transactions: [
+          { title: 'Rent payment', subtitle: '🏠 June 28 • Paid to Landlord', amount: -1450.00, status: 'Completed' },
+          { title: 'Salary deposit', subtitle: '💼 June 27 • Employer deposit', amount: 3250.00, status: 'Completed' },
+          { title: 'Electricity bill', subtitle: '⚡ June 26 • Auto pay', amount: -134.20, status: 'Completed' },
+          { title: 'Subscription', subtitle: '🎧 June 25 • Streaming service', amount: -16.99, status: 'Completed' },
+          { title: 'Transfer to savings', subtitle: '💰 June 24 • Internal transfer', amount: -500.00, status: 'Completed' }
+        ]
+      };
+    };
+
+    const renderTransactions = () => {
+      const data = loadAccountData();
+      const list = document.querySelector('.transaction-list');
+      if (!list) return;
+      list.innerHTML = '';
+      data.transactions.forEach(tx => {
+        const item = document.createElement('div');
+        item.className = 'transaction';
+        item.innerHTML = `
+          <div class="transaction-details">
+            <strong>${tx.title}</strong>
+            <span>${tx.subtitle}</span>
+          </div>
+          <div class="transaction-meta">
+            <span>${tx.status}</span>
+            <span class="amount ${tx.amount >= 0 ? 'positive' : 'negative'}">${tx.amount >= 0 ? '+' : '-'} ${formatCurrency(Math.abs(tx.amount))}</span>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    };
+
+    renderTransactions();
+  </script>
+</body>
+</html>

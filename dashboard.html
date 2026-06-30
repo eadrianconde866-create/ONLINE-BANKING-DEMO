@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PeraPulse Banking Dashboard</title>
+  <style>
+    :root {
+      --bg: #112c3f;
+      --bg-alt: #173f57;
+      --card: rgba(255, 255, 255, 0.08);
+      --card-strong: rgba(255, 255, 255, 0.12);
+      --text: #e9f2ff;
+      --muted: rgba(233, 242, 255, 0.72);
+      --accent: #7ce0d5;
+      --accent-soft: rgba(124, 224, 213, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top right, rgba(124, 224, 213, 0.12), transparent 40%),
+                  linear-gradient(160deg, #122f45 0%, #1f4c65 40%, #0d1f30 100%);
+      overflow: auto;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .scene span {
+      position: absolute;
+      display: block;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      filter: blur(16px);
+      animation: float 12s ease-in-out infinite;
+    }
+
+    .scene span:nth-child(1) { left: 10%; top: 15%; animation-duration: 14s; }
+    .scene span:nth-child(2) { left: 75%; top: 10%; width: 120px; height: 120px; animation-duration: 18s; }
+    .scene span:nth-child(3) { left: 45%; top: 68%; width: 70px; height: 70px; animation-duration: 11s; }
+    .scene span:nth-child(4) { left: 80%; top: 55%; width: 100px; height: 100px; animation-duration: 16s; }
+    .scene span:nth-child(5) { left: 25%; top: 55%; width: 130px; height: 130px; animation-duration: 22s; }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0); opacity: 0.7; }
+      50% { transform: translate(20px, -30px); opacity: 0.4; }
+    }
+
+    .container {
+      position: relative;
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 64px 0;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 32px;
+      align-items: start;
+      min-height: 100vh;
+    }
+
+    .hero {
+      max-width: 520px;
+      z-index: 1;
+      animation: slideInLeft 0.9s ease-out;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 5vw, 4.5rem);
+      line-height: 1.02;
+      margin-bottom: 24px;
+      letter-spacing: -0.04em;
+    }
+
+    .hero p {
+      color: rgba(247, 249, 255, 0.78);
+      font-size: 1.05rem;
+      line-height: 1.8;
+      margin-bottom: 24px;
+    }
+
+    .page-badge {
+      margin-bottom: 24px;
+    }
+
+    .page-badge a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .features {
+      display: grid;
+      gap: 16px;
+    }
+
+    .feature {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      background: rgba(246, 253, 255, 0.1);
+      border: 1px solid rgba(124, 224, 213, 0.12);
+      border-radius: 18px;
+      padding: 18px 20px;
+      backdrop-filter: blur(10px);
+      animation: fadeIn 1.2s ease forwards;
+    }
+
+    .feature span {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(124, 224, 213, 0.16);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .feature strong {
+      font-size: 0.98rem;
+    }
+
+    .card-panel {
+      display: grid;
+      gap: 20px;
+      position: relative;
+      z-index: 1;
+      animation: slideInRight 0.9s ease-out;
+    }
+
+    .panel-card {
+      background: rgba(246, 253, 255, 0.12);
+      border: 1px solid rgba(124, 224, 213, 0.16);
+      border-radius: 28px;
+      box-shadow: 0 32px 70px rgba(0, 0, 0, 0.12);
+      overflow: hidden;
+      backdrop-filter: blur(18px);
+      transition: transform 0.35s ease;
+    }
+
+    .panel-card:hover {
+      transform: translateY(-6px);
+    }
+
+    .panel-card header {
+      padding: 28px 28px 12px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .panel-card header h2,
+    .panel-card header h3 {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+    }
+
+    .panel-card header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .summary-grid {
+      display: grid;
+      gap: 20px;
+      padding: 28px;
+    }
+
+    .balance-card,
+    .quick-action {
+      display: grid;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 28px;
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
+    }
+
+    .balance-card strong {
+      font-size: 2.25rem;
+      display: block;
+      margin-bottom: 6px;
+      letter-spacing: -0.03em;
+    }
+
+    .balance-card span,
+    .quick-action span {
+      color: rgba(17, 44, 63, 0.7);
+      font-size: 0.98rem;
+    }
+
+    .transactions {
+      display: grid;
+      gap: 14px;
+      padding: 0 28px 28px 28px;
+    }
+
+    .transaction {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-radius: 18px;
+      background: rgba(246, 253, 255, 0.08);
+      border: 1px solid rgba(124, 224, 213, 0.08);
+      transition: transform 0.3s ease;
+    }
+
+    .transaction:hover {
+      transform: translateX(4px);
+    }
+
+    .card-list {
+      display: grid;
+      gap: 14px;
+      padding: 0 28px 28px 28px;
+    }
+
+    .card-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: rgba(246, 253, 255, 0.08);
+      border: 1px solid rgba(124, 224, 213, 0.08);
+    }
+
+    .card-item span {
+      display: block;
+      line-height: 1.4;
+      color: rgba(17, 44, 63, 0.76);
+    }
+
+    .card-item button {
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: none;
+      background: rgba(233, 242, 255, 0.16);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .card-item button:hover {
+      transform: translateY(-1px);
+      background: rgba(124, 224, 213, 0.18);
+    }
+
+    .quick-action form {
+      display: grid;
+      gap: 16px;
+    }
+
+    .transaction-info strong {
+      font-size: 0.98rem;
+    }
+
+    .transaction-info span {
+      color: rgba(247, 249, 255, 0.64);
+      font-size: 0.88rem;
+    }
+
+    .status {
+      font-weight: 700;
+    }
+
+    .status.positive {
+      color: #70ffb3;
+    }
+
+    .status.negative {
+      color: #ff9fa8;
+    }
+
+    .quick-action form {
+      display: grid;
+      gap: 16px;
+    }
+
+    .field {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      color: rgba(247, 249, 255, 0.78);
+      font-size: 0.92rem;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(233, 242, 255, 0.18);
+      background: rgba(233, 242, 255, 0.08);
+      color: #0d2030;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: rgba(124, 224, 213, 0.65);
+      box-shadow: 0 0 0 4px rgba(124, 224, 213, 0.14);
+    }
+
+    .cta-button {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #7ce0d5, #64b8ff);
+      color: #0a1830;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .cta-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 30px rgba(124, 224, 213, 0.24);
+    }
+
+    .support-panel {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(11, 27, 51, 0.86);
+      z-index: 1200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .support-panel.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .support-window {
+      width: min(640px, calc(100% - 32px));
+      max-height: 92vh;
+      background: rgba(233, 242, 255, 0.12);
+      border: 1px solid rgba(124, 224, 213, 0.18);
+      border-radius: 28px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      overflow: hidden;
+      -webkit-backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+    }
+
+    .support-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 22px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .support-header h3 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .support-header p {
+      margin: 6px 0 0;
+      color: rgba(247, 249, 255, 0.76);
+      font-size: 0.95rem;
+    }
+
+    .support-header button {
+      width: 42px;
+      height: 42px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.6rem;
+      line-height: 0;
+      color: var(--text);
+      background: rgba(233, 242, 255, 0.16);
+      cursor: pointer;
+    }
+
+    .support-messages {
+      padding: 20px 22px;
+      display: grid;
+      gap: 16px;
+      overflow-y: auto;
+      background: rgba(11, 27, 51, 0.04);
+    }
+
+    .support-input {
+      display: flex;
+      gap: 12px;
+      padding: 18px 22px 22px;
+      border-top: 1px solid rgba(233, 242, 255, 0.18);
+      background: rgba(233, 242, 255, 0.08);
+    }
+
+    .support-input input {
+      flex: 1;
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(233, 242, 255, 0.22);
+      background: rgba(233, 242, 255, 0.14);
+      color: #0d2030;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .message {
+      display: flex;
+    }
+
+    .message.agent {
+      justify-content: flex-start;
+    }
+
+    .message.user {
+      justify-content: flex-end;
+    }
+
+    .message-bubble {
+      max-width: 80%;
+      padding: 16px 18px;
+      border-radius: 20px;
+      border: 1px solid rgba(233, 242, 255, 0.18);
+      line-height: 1.6;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.04);
+    }
+
+    .message.agent .message-bubble {
+      background: rgba(233, 242, 255, 0.16);
+      color: #0d2030;
+    }
+
+    .message.user .message-bubble {
+      background: linear-gradient(135deg, rgba(124, 224, 213, 0.22), rgba(124, 224, 213, 0.14));
+      color: #0b1b33;
+    }
+
+    .message-meta {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: rgba(17, 44, 63, 0.45);
+    }
+
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-card {
+        margin-top: 20px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 32px 0;
+      }
+
+      .hero h1 {
+        font-size: 2.8rem;
+      }
+
+      .panel-card header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <div class="container">
+    <section class="hero">
+      <div class="page-badge">
+        <a href="index.html">← Back to home</a>
+      </div>
+      <h1>Welcome to PeraPulse.</h1>
+      <p>Manage your money with Filipino-friendly banking tools, clear balances, and fast transfers.</p>
+      <div class="features">
+        <div class="feature">
+          <span>1</span>
+          <div>
+            <strong>Live balances</strong>
+            <p>See your latest account totals across checking and savings.</p>
+          </div>
+        </div>
+        <div class="feature">
+          <span>2</span>
+          <div>
+            <strong>Fast transfers</strong>
+            <p>Send money instantly between accounts and payees.</p>
+          </div>
+        </div>
+        <div class="feature">
+          <span>3</span>
+          <div>
+            <strong>Recent alerts</strong>
+            <p>Stay informed with the most important transactions.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card-panel">
+      <article class="panel-card">
+        <header>
+          <div>
+            <h2>Account summary</h2>
+            <p>Current balances and financial status at a glance.</p>
+          </div>
+          <a href="profile.html" class="cta-button">Profile settings</a>
+        </header>
+        <div class="summary-grid">
+          <div class="balance-card">
+            <strong id="checkingBalance">₱12,450.75</strong>
+            <span>Checking</span>
+          </div>
+          <div class="balance-card">
+            <strong id="savingsBalance">₱8,320.90</strong>
+            <span>Savings</span>
+          </div>
+          <div class="balance-card">
+            <strong id="creditBalance">₱4,900.00</strong>
+            <span>Credit available</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel-card">
+        <header>
+          <div>
+            <h2>Transfer funds</h2>
+            <p>Move money quickly between your accounts or to external payees.</p>
+          </div>
+          <a href="transactions.html" class="cta-button">View transactions</a>
+        </header>
+        <div class="quick-action">
+          <form id="transferForm">
+            <div class="field">
+              <label for="fromAccount">From</label>
+              <select id="fromAccount">
+                <option value="Checking">Checking</option>
+                <option value="Savings">Savings</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="toAccount">To</label>
+              <select id="toAccount">
+                <option value="Savings">Savings</option>
+                <option value="Checking">Checking</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="transferAmount">Amount</label>
+              <input type="number" id="transferAmount" step="0.01" placeholder="250.00">
+            </div>
+            <button type="button" class="cta-button" id="transferBtn">Send transfer</button>
+            <div class="payment-message" id="transferMessage"></div>
+          </form>
+        </div>
+      </article>
+
+      <article class="panel-card">
+        <header>
+          <div>
+            <h2>ATM cards</h2>
+            <p>Add cards to enable faster payments and quick checkout.</p>
+          </div>
+          <button type="button" class="cta-button" id="openSupportBtn">Contact support</button>
+        </header>
+        <div class="quick-action">
+          <form id="atmCardForm">
+            <div class="field">
+              <label for="atmCardName">Card name</label>
+              <input id="atmCardName" type="text" placeholder="My ATM Card">
+            </div>
+            <div class="field">
+              <label for="atmCardNumber">Card number</label>
+              <input id="atmCardNumber" type="text" inputmode="numeric" maxlength="19" placeholder="1234 5678 9012 3456">
+            </div>
+            <div class="field">
+              <label for="atmExpiry">Expiry date</label>
+              <input id="atmExpiry" type="text" placeholder="MM/YY">
+            </div>
+            <div class="field">
+              <label for="atmCvv">CVV</label>
+              <input id="atmCvv" type="text" inputmode="numeric" maxlength="4" placeholder="123">
+            </div>
+            <button type="button" class="cta-button" id="addCardBtn">Add ATM card</button>
+          </form>
+        </div>
+        <div class="card-list" id="atmCardList"></div>
+        <div class="quick-action">
+          <form id="cardPaymentForm">
+            <div class="field">
+              <label for="savedCardSelect">Quick pay with</label>
+              <select id="savedCardSelect">
+                <option value="">No saved cards</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cardPayee">Payee</label>
+              <input id="cardPayee" type="text" placeholder="Recipient name">
+            </div>
+            <div class="field">
+              <label for="cardAmount">Amount</label>
+              <input id="cardAmount" type="number" step="0.01" placeholder="500.00">
+            </div>
+            <button type="button" class="cta-button" id="cardPayBtn">Pay with card</button>
+            <div class="payment-message" id="cardPaymentMessage"></div>
+          </form>
+        </div>
+      </article>
+
+      <article class="panel-card">
+        <header>
+          <div>
+            <h2>Recent activity</h2>
+            <p>Latest transactions for the past seven days.</p>
+          </div>
+        </header>
+        <div class="transactions" id="activityList">
+          <div class="transaction">
+            <div class="transaction-info">
+              <strong>Monthly rent</strong>
+              <span>Auto pay • Jun 28</span>
+            </div>
+            <div class="status">- ₱1,450.00</div>
+          </div>
+          <div class="transaction">
+            <div class="transaction-info">
+              <strong>Deposit</strong>
+              <span>Paycheck • Jun 27</span>
+            </div>
+            <div class="status" style="color: #70ffb3;">+ ₱3,250.00</div>
+          </div>
+          <div class="transaction">
+            <div class="transaction-info">
+              <strong>Subscription</strong>
+              <span>Streaming service • Jun 26</span>
+            </div>
+            <div class="status">- ₱16.99</div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <div class="support-panel" id="supportPanel">
+    <div class="support-window">
+      <header class="support-header">
+        <div>
+          <h3>Customer Support</h3>
+          <p>Send a message and our team will reply here.</p>
+        </div>
+        <button id="closeSupportBtn" aria-label="Close support chat">×</button>
+      </header>
+      <div class="support-messages" id="supportMessages"></div>
+      <div class="support-input">
+        <input id="supportMessageInput" type="text" placeholder="Describe your issue..." autocomplete="off">
+        <button class="cta-button" id="sendSupportBtn" type="button">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const transferBtn = document.getElementById('transferBtn');
+    const transferMessage = document.getElementById('transferMessage');
+    const transferAmountInput = document.getElementById('transferAmount');
+    const fromAccountSelect = document.getElementById('fromAccount');
+    const toAccountSelect = document.getElementById('toAccount');
+    const checkingBalanceEl = document.getElementById('checkingBalance');
+    const savingsBalanceEl = document.getElementById('savingsBalance');
+    const activityList = document.getElementById('activityList');
+
+    const parseBalance = el => parseFloat(el.textContent.replace(/[₱$,]/g, ''));
+    const formatCurrency = value => '₱' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const defaultAccountData = {
+      checking: 12450.75,
+      savings: 8320.90,
+      credit: 4900.00,
+      transactions: [
+        { title: 'Monthly rent', subtitle: 'Auto pay • Jun 28', amount: -1450.00 },
+        { title: 'Deposit', subtitle: 'Paycheck • Jun 27', amount: 3250.00 },
+        { title: 'Subscription', subtitle: 'Streaming service • Jun 26', amount: -16.99 }
+      ]
+    };
+
+    const loadAccountData = () => {
+      const stored = localStorage.getItem('accountData');
+      if (stored) {
+        try { return JSON.parse(stored); } catch (e) { }
+      }
+      localStorage.setItem('accountData', JSON.stringify(defaultAccountData));
+      return defaultAccountData;
+    };
+
+    const saveAccountData = data => {
+      localStorage.setItem('accountData', JSON.stringify(data));
+    };
+
+    const renderActivity = () => {
+      const data = loadAccountData();
+      activityList.innerHTML = '';
+      data.transactions.slice(0, 10).forEach(tx => {
+        const item = document.createElement('div');
+        item.className = 'transaction';
+        item.innerHTML = `
+          <div class="transaction-info">
+            <strong>${tx.title}</strong>
+            <span>${tx.subtitle}</span>
+          </div>
+          <div class="status ${tx.amount >= 0 ? 'positive' : 'negative'}">
+            ${tx.amount >= 0 ? '+' : '-'} ${formatCurrency(Math.abs(tx.amount))}
+          </div>
+        `;
+        activityList.appendChild(item);
+      });
+      const dataEl = loadAccountData();
+      checkingBalanceEl.textContent = formatCurrency(dataEl.checking);
+      savingsBalanceEl.textContent = formatCurrency(dataEl.savings);
+      document.getElementById('creditBalance').textContent = formatCurrency(dataEl.credit);
+    };
+
+    const loadDashboardUser = () => {
+      const stored = localStorage.getItem('currentUser') || localStorage.getItem('userProfile');
+      if (!stored) return null;
+      try { return JSON.parse(stored); } catch (e) { return null; }
+    };
+
+    const currentUser = loadDashboardUser();
+    if (currentUser) {
+      const heroTitle = document.querySelector('.hero h1');
+      if (heroTitle) heroTitle.textContent = `Hello, ${currentUser.name || currentUser.fullName || 'PeraPulse user'}.`;
+    }
+
+    renderActivity();
+
+    transferBtn.addEventListener('click', () => {
+      const amount = parseFloat(transferAmountInput.value);
+      const fromAccount = fromAccountSelect.value;
+      const toAccount = toAccountSelect.value;
+      const data = loadAccountData();
+
+      if (fromAccount === toAccount) {
+        transferMessage.textContent = 'Choose two different accounts.';
+        transferMessage.style.color = '#ff9fa8';
+        return;
+      }
+
+      if (isNaN(amount) || amount <= 0) {
+        transferMessage.textContent = 'Enter a valid transfer amount.';
+        transferMessage.style.color = '#ff9fa8';
+        return;
+      }
+
+      const fromBalance = fromAccount === 'Checking' ? data.checking : data.savings;
+      if (amount > fromBalance) {
+        transferMessage.textContent = 'Insufficient funds in the selected account.';
+        transferMessage.style.color = '#ff9fa8';
+        return;
+      }
+
+      if (fromAccount === 'Checking') {
+        data.checking -= amount;
+        data.savings += amount;
+      } else {
+        data.savings -= amount;
+        data.checking += amount;
+      }
+
+      data.transactions.unshift({
+        title: `Transfer to ${toAccount}`,
+        subtitle: `Internal transfer • ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`,
+        amount: -amount
+      });
+      saveAccountData(data);
+      renderActivity();
+
+      transferMessage.textContent = `Transferred ${formatCurrency(amount)} from ${fromAccount} to ${toAccount}.`;
+      transferMessage.style.color = '#70ffb3';
+      transferAmountInput.value = '';
+      setTimeout(() => { transferMessage.textContent = ''; }, 5000);
+    });
+
+    const atmCardNameInput = document.getElementById('atmCardName');
+    const atmCardNumberInput = document.getElementById('atmCardNumber');
+    const atmExpiryInput = document.getElementById('atmExpiry');
+    const atmCvvInput = document.getElementById('atmCvv');
+    const addCardBtn = document.getElementById('addCardBtn');
+    const atmCardList = document.getElementById('atmCardList');
+    const savedCardSelect = document.getElementById('savedCardSelect');
+    const cardPayeeInput = document.getElementById('cardPayee');
+    const cardAmountInput = document.getElementById('cardAmount');
+    const cardPayBtn = document.getElementById('cardPayBtn');
+    const cardPaymentMessage = document.getElementById('cardPaymentMessage');
+
+    let atmCards = JSON.parse(localStorage.getItem('atmCards') || '[]');
+
+    const maskNumber = number => number.replace(/(\d{4})(?=\d)/g, '$1 ').replace(/(\d\d)(?!.*\d)/, '**');
+
+    const renderAtmCards = () => {
+      atmCardList.innerHTML = '';
+      savedCardSelect.innerHTML = '';
+
+      if (atmCards.length === 0) {
+        atmCardList.innerHTML = '<div class="transaction-info">No ATM cards saved yet.</div>';
+        savedCardSelect.innerHTML = '<option value="">No saved cards</option>';
+        return;
+      }
+
+      atmCards.forEach((card, index) => {
+        const item = document.createElement('div');
+        item.className = 'card-item';
+        item.innerHTML = `
+          <div>
+            <strong>${card.name}</strong>
+            <span>${maskNumber(card.number)}</span>
+            <span>Expiry ${card.expiry}</span>
+          </div>
+          <button type="button" data-index="${index}">Remove</button>
+        `;
+        item.querySelector('button').addEventListener('click', () => {
+          atmCards.splice(index, 1);
+          localStorage.setItem('atmCards', JSON.stringify(atmCards));
+          renderAtmCards();
+        });
+        atmCardList.appendChild(item);
+
+        const option = document.createElement('option');
+        option.value = index;
+        option.textContent = `${card.name} • ${maskNumber(card.number)}`;
+        savedCardSelect.appendChild(option);
+      });
+    };
+
+    const validateCard = () => {
+      const name = atmCardNameInput.value.trim();
+      const number = atmCardNumberInput.value.replace(/\s+/g, '');
+      const expiry = atmExpiryInput.value.trim();
+      const cvv = atmCvvInput.value.trim();
+
+      if (!name || !number || !expiry || !cvv) {
+        return 'Please fill in all ATM card fields.';
+      }
+      if (!/^\d{13,19}$/.test(number)) {
+        return 'Enter a valid card number.';
+      }
+      if (!/^[\d/]{4,5}$/.test(expiry)) {
+        return 'Enter expiry as MM/YY.';
+      }
+      if (!/^\d{3,4}$/.test(cvv)) {
+        return 'Enter a valid CVV.';
+      }
+      return '';
+    };
+
+    addCardBtn.addEventListener('click', () => {
+      const error = validateCard();
+      if (error) {
+        alert(error);
+        return;
+      }
+
+      atmCards.push({
+        name: atmCardNameInput.value.trim(),
+        number: atmCardNumberInput.value.replace(/\s+/g, ''),
+        expiry: atmExpiryInput.value.trim(),
+      });
+      localStorage.setItem('atmCards', JSON.stringify(atmCards));
+      renderAtmCards();
+
+      atmCardNameInput.value = '';
+      atmCardNumberInput.value = '';
+      atmExpiryInput.value = '';
+      atmCvvInput.value = '';
+      alert('ATM card added for fast transactions.');
+    });
+
+    cardPayBtn.addEventListener('click', () => {
+      const selectedIndex = savedCardSelect.value;
+      const payee = cardPayeeInput.value.trim();
+      const amount = parseFloat(cardAmountInput.value);
+      const data = loadAccountData();
+
+      if (savedCardSelect.value === '' || atmCards.length === 0) {
+        cardPaymentMessage.textContent = 'Select a saved ATM card first.';
+        cardPaymentMessage.style.color = '#ff9fa8';
+        return;
+      }
+      if (!payee || isNaN(amount) || amount <= 0) {
+        cardPaymentMessage.textContent = 'Enter a payee and a valid amount.';
+        cardPaymentMessage.style.color = '#ff9fa8';
+        return;
+      }
+      if (amount > data.checking) {
+        cardPaymentMessage.textContent = 'Insufficient checking balance for this payment.';
+        cardPaymentMessage.style.color = '#ff9fa8';
+        return;
+      }
+
+      const card = atmCards[selectedIndex];
+      data.checking -= amount;
+      data.transactions.unshift({
+        title: `${payee}`,
+        subtitle: `Card payment • ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`,
+        amount: -amount,
+        status: 'Completed'
+      });
+      saveAccountData(data);
+      renderActivity();
+
+      cardPaymentMessage.textContent = `Paid ${formatCurrency(amount)} with ${card.name}.`;
+      cardPaymentMessage.style.color = '#70ffb3';
+      cardPayeeInput.value = '';
+      cardAmountInput.value = '';
+      setTimeout(() => { cardPaymentMessage.textContent = ''; }, 5000);
+    });
+
+    const openSupportBtn = document.getElementById('openSupportBtn');
+    const closeSupportBtn = document.getElementById('closeSupportBtn');
+    const supportPanel = document.getElementById('supportPanel');
+    const supportMessages = document.getElementById('supportMessages');
+    const supportMessageInput = document.getElementById('supportMessageInput');
+    const sendSupportBtn = document.getElementById('sendSupportBtn');
+
+    const getCurrentUserEmail = () => {
+      const current = localStorage.getItem('currentUser');
+      if (current) {
+        try { return JSON.parse(current).email; } catch (e) {}
+      }
+      const stored = localStorage.getItem('userProfile');
+      if (stored) {
+        try { return JSON.parse(stored).email; } catch (e) {}
+      }
+      return 'guest';
+    };
+
+    const loadSupportThread = () => {
+      const email = getCurrentUserEmail();
+      const threads = JSON.parse(localStorage.getItem('supportThreads') || '[]');
+      let thread = threads.find(t => t.email === email);
+      if (!thread) {
+        thread = { email, messages: [{ sender: 'agent', text: 'Hi! How can we help you today?', time: new Date().toISOString() }] };
+        threads.push(thread);
+        localStorage.setItem('supportThreads', JSON.stringify(threads));
+      }
+      return thread;
+    };
+
+    const saveSupportThread = thread => {
+      const threads = JSON.parse(localStorage.getItem('supportThreads') || '[]');
+      const index = threads.findIndex(t => t.email === thread.email);
+      if (index === -1) threads.push(thread);
+      else threads[index] = thread;
+      localStorage.setItem('supportThreads', JSON.stringify(threads));
+    };
+
+    const renderSupportMessages = () => {
+      const thread = loadSupportThread();
+      supportMessages.innerHTML = '';
+      thread.messages.forEach(msg => {
+        const item = document.createElement('div');
+        item.className = `message ${msg.sender}`;
+        item.innerHTML = `
+          <div class="message-bubble">
+            ${msg.text}
+            <div class="message-meta">${new Date(msg.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+          </div>
+        `;
+        supportMessages.appendChild(item);
+      });
+      supportMessages.scrollTop = supportMessages.scrollHeight;
+    };
+
+    const openSupport = () => {
+      supportPanel.classList.add('visible');
+      renderSupportMessages();
+      supportMessageInput.focus();
+    };
+
+    const closeSupport = () => {
+      supportPanel.classList.remove('visible');
+    };
+
+    const sendSupportMessage = () => {
+      const text = supportMessageInput.value.trim();
+      if (!text) return;
+      const thread = loadSupportThread();
+      thread.messages.push({ sender: 'user', text, time: new Date().toISOString() });
+      saveSupportThread(thread);
+      renderSupportMessages();
+      supportMessageInput.value = '';
+
+      setTimeout(() => {
+        const response = {
+          sender: 'agent',
+          text: 'Thank you! Our support team received your message and will respond shortly.',
+          time: new Date().toISOString(),
+        };
+        const updatedThread = loadSupportThread();
+        updatedThread.messages.push(response);
+        saveSupportThread(updatedThread);
+        renderSupportMessages();
+      }, 1200);
+    };
+
+    openSupportBtn.addEventListener('click', openSupport);
+    closeSupportBtn.addEventListener('click', closeSupport);
+    sendSupportBtn.addEventListener('click', sendSupportMessage);
+    supportMessageInput.addEventListener('keydown', event => {
+      if (event.key === 'Enter') sendSupportMessage();
+    });
+
+    renderAtmCards();
+  </script>
+</body>
+</html>

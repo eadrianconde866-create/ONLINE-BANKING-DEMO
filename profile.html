@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Profile Settings</title>
+  <style>
+    :root {
+      --bg: #0b1b33;
+      --card: rgba(255, 255, 255, 0.12);
+      --text: #f7f9ff;
+      --accent: #4bb7ff;
+      --accent-soft: rgba(75, 183, 255, 0.18);
+      --panel: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top right, rgba(75, 183, 255, 0.18), transparent 30%),
+                  linear-gradient(160deg, #07121f 0%, #0b1b33 40%, #0b203f 100%);
+      overflow: auto;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .scene span {
+      position: absolute;
+      display: block;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      filter: blur(16px);
+      animation: float 14s ease-in-out infinite;
+    }
+
+    .scene span:nth-child(1) { left: 8%; top: 18%; }
+    .scene span:nth-child(2) { left: 78%; top: 8%; width: 120px; height: 120px; }
+    .scene span:nth-child(3) { left: 42%; top: 65%; width: 70px; height: 70px; }
+    .scene span:nth-child(4) { left: 82%; top: 50%; width: 100px; height: 100px; }
+    .scene span:nth-child(5) { left: 22%; top: 52%; width: 130px; height: 130px; }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0,0); opacity: 0.7; }
+      50% { transform: translate(20px, -30px); opacity: 0.4; }
+    }
+
+    .container {
+      position: relative;
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 64px 0;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 32px;
+      align-items: start;
+      min-height: 100vh;
+    }
+
+    .hero {
+      max-width: 560px;
+      z-index: 1;
+      animation: slideInLeft 0.9s ease-out;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 5vw, 4.2rem);
+      line-height: 1.02;
+      margin-bottom: 24px;
+      letter-spacing: -0.04em;
+    }
+
+    .hero p {
+      color: rgba(247, 249, 255, 0.78);
+      font-size: 1.05rem;
+      line-height: 1.8;
+      margin-bottom: 28px;
+    }
+
+    .page-badge {
+      margin-bottom: 24px;
+    }
+
+    .page-badge a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .settings-grid {
+      display: grid;
+      gap: 24px;
+    }
+
+    .panel-card {
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 28px;
+      box-shadow: 0 40px 90px rgba(0, 0, 0, 0.16);
+      overflow: hidden;
+      backdrop-filter: blur(18px);
+      transition: transform 0.35s ease;
+    }
+
+    .panel-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .panel-card header {
+      padding: 28px 28px 12px;
+    }
+
+    .panel-card header h2 {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+    }
+
+    .panel-card header p {
+      color: rgba(247, 249, 255, 0.72);
+      font-size: 0.95rem;
+    }
+
+    .panel-body {
+      padding: 24px 28px 28px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .field-group {
+      display: grid;
+      gap: 12px;
+    }
+
+    .field-group label {
+      color: rgba(247, 249, 255, 0.78);
+      font-size: 0.95rem;
+    }
+
+    .field-group input,
+    .field-group select {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .field-group input:focus,
+    .field-group select:focus {
+      border-color: rgba(75, 183, 255, 0.65);
+      box-shadow: 0 0 0 4px rgba(75, 183, 255, 0.12);
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .toggle-row span {
+      display: block;
+      color: rgba(247, 249, 255, 0.78);
+      font-size: 0.96rem;
+    }
+
+    .toggle {
+      position: relative;
+      width: 50px;
+      height: 28px;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      transition: background 0.25s ease;
+    }
+
+    .slider::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.25s ease;
+    }
+
+    .toggle input:checked + .slider {
+      background: linear-gradient(135deg, #4bb7ff, #37d4bb);
+    }
+
+    .toggle input:checked + .slider::after {
+      transform: translateX(22px);
+    }
+
+    .actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .backup-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+      padding: 0 24px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .backup-button:hover,
+    .cta-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 30px rgba(75, 183, 255, 0.22);
+    }
+
+    .cta-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+      padding: 0 24px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #4bb7ff, #37d4bb);
+      color: #0b1b33;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .note {
+      color: rgba(247, 249, 255, 0.68);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .status-bar {
+      padding: 16px 20px;
+      border-radius: 18px;
+      background: rgba(75, 183, 255, 0.12);
+      border: 1px solid rgba(75, 183, 255, 0.22);
+      color: var(--text);
+      font-weight: 700;
+      display: none;
+    }
+
+    .status-bar.visible {
+      display: block;
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 32px 0;
+      }
+
+      .hero h1 {
+        font-size: 2.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <div class="container">
+    <section class="hero">
+      <div class="page-badge">
+        <a href="dashboard.html">← Back to dashboard</a>
+      </div>
+      <h1>Profile settings</h1>
+      <p>Manage your account details, security options, notifications, and personalization in one place.</p>
+      <div class="actions">
+        <a href="#profileForm" class="cta-button">Edit profile</a>
+        <button class="backup-button" id="downloadBtn">Download backup</button>
+      </div>
+    </section>
+
+    <section class="settings-grid">
+      <article class="panel-card">
+        <header>
+          <h2>Personal information</h2>
+          <p>Edit your name, email, and phone number for account recovery.</p>
+        </header>
+        <div class="panel-body">
+          <div class="field-group">
+            <label for="fullName">Full name</label>
+            <input id="fullName" type="text" value="Alex Rivera">
+          </div>
+          <div class="field-group">
+            <label for="emailAddress">Email address</label>
+            <input id="emailAddress" type="email" value="alex.rivera@example.com">
+          </div>
+          <div class="field-group">
+            <label for="phoneNumber">Phone number</label>
+            <input id="phoneNumber" type="tel" value="+63 912 345 6789">
+          </div>
+        </div>
+      </article>
+
+      <article class="panel-card">
+        <header>
+          <h2>Security</h2>
+          <p>Protect your profile with a password, two-factor authentication, and trusted devices.</p>
+        </header>
+        <div class="panel-body">
+          <div class="field-group">
+            <label for="currentPassword">Current password</label>
+            <input id="currentPassword" type="password" placeholder="••••••••">
+          </div>
+          <div class="field-group">
+            <label for="newPassword">New password</label>
+            <input id="newPassword" type="password" placeholder="••••••••">
+          </div>
+          <div class="field-group">
+            <label for="confirmPassword">Confirm password</label>
+            <input id="confirmPassword" type="password" placeholder="••••••••">
+          </div>
+          <div class="toggle-row">
+            <div>
+              <strong>Two-factor authentication</strong>
+              <span>Enable extra security with SMS or authenticator apps.</span>
+            </div>
+            <label class="toggle">
+              <input id="twoFactorToggle" type="checkbox" checked aria-label="Enable two-factor authentication">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel-card">
+        <header>
+          <h2>Notifications</h2>
+          <p>Choose which alerts you receive for account activity and offers.</p>
+        </header>
+        <div class="panel-body">
+          <div class="toggle-row">
+            <div>
+              <strong>Transaction alerts</strong>
+              <span>Receive updates for every payment and deposit.</span>
+            </div>
+            <label class="toggle">
+              <input id="transactionAlerts" type="checkbox" checked aria-label="Transaction alerts">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <strong>Promotional messages</strong>
+              <span>Get special offers and news from the bank.</span>
+            </div>
+            <label class="toggle">
+              <input id="promoAlerts" type="checkbox" aria-label="Promotional messages">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <strong>Login notifications</strong>
+              <span>Be alerted when your account signs in from a new device.</span>
+            </div>
+            <label class="toggle">
+              <input id="loginAlerts" type="checkbox" checked aria-label="Login notifications">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel-card" id="profileForm">
+        <header>
+          <h2>Preferences</h2>
+          <p>Customize the banking experience and default account display.</p>
+        </header>
+        <div class="panel-body">
+          <div class="field-group">
+            <label for="languageSelect">Language</label>
+            <select id="languageSelect">
+              <option>English</option>
+              <option>Filipino</option>
+              <option>Spanish</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="currencySelect">Currency</label>
+            <select id="currencySelect">
+              <option>PHP - Philippine Peso</option>
+              <option>USD - US Dollar</option>
+              <option>EUR - Euro</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="themeSelect">Theme</label>
+            <select id="themeSelect">
+              <option>Dark</option>
+              <option>Light</option>
+              <option>System default</option>
+            </select>
+          </div>
+          <div class="note">Changes are saved locally. Use the button below to apply your profile settings and confirm your preferences.</div>
+          <div class="actions">
+            <button class="cta-button" id="saveProfileBtn">Save settings</button>
+            <button class="backup-button" id="resetBtn">Reset defaults</button>
+          </div>
+          <div class="status-bar" id="statusBar">Settings were saved successfully.</div>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <script>
+    const saveProfileBtn = document.getElementById('saveProfileBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const statusBar = document.getElementById('statusBar');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    const getStoredProfile = () => {
+      const stored = localStorage.getItem('currentUser') || localStorage.getItem('userProfile');
+      if (!stored) return null;
+      try { return JSON.parse(stored); } catch (e) { return null; }
+    };
+
+    const defaultSettings = {
+      fullName: 'Alex Rivera',
+      emailAddress: 'alex.rivera@example.com',
+      phoneNumber: '+63 912 345 6789',
+      twoFactor: true,
+      transactionAlerts: true,
+      promoAlerts: false,
+      loginAlerts: true,
+      language: 'English',
+      currency: 'PHP - Philippine Peso',
+      theme: 'Dark'
+    };
+
+    const loadProfileSettings = () => {
+      const profile = getStoredProfile();
+      if (!profile) return defaultSettings;
+      return {
+        fullName: profile.name || profile.fullName || defaultSettings.fullName,
+        emailAddress: profile.email || defaultSettings.emailAddress,
+        phoneNumber: profile.phone || defaultSettings.phoneNumber,
+        twoFactor: true,
+        transactionAlerts: true,
+        promoAlerts: false,
+        loginAlerts: true,
+        language: profile.preferredLanguage || defaultSettings.language,
+        currency: profile.preferredCurrency || defaultSettings.currency,
+        theme: 'Dark'
+      };
+    };
+
+    const settings = loadProfileSettings();
+
+    const populateProfileForm = () => {
+      document.getElementById('fullName').value = settings.fullName;
+      document.getElementById('emailAddress').value = settings.emailAddress;
+      document.getElementById('phoneNumber').value = settings.phoneNumber;
+      document.getElementById('twoFactorToggle').checked = settings.twoFactor;
+      document.getElementById('transactionAlerts').checked = settings.transactionAlerts;
+      document.getElementById('promoAlerts').checked = settings.promoAlerts;
+      document.getElementById('loginAlerts').checked = settings.loginAlerts;
+      document.getElementById('languageSelect').value = settings.language;
+      document.getElementById('currencySelect').value = settings.currency;
+      document.getElementById('themeSelect').value = settings.theme;
+    };
+
+    populateProfileForm();
+
+    const showStatus = message => {
+      statusBar.textContent = message;
+      statusBar.classList.add('visible');
+      setTimeout(() => statusBar.classList.remove('visible'), 4000);
+    };
+
+    saveProfileBtn.addEventListener('click', () => {
+      const currentName = document.getElementById('fullName').value.trim();
+      const currentEmail = document.getElementById('emailAddress').value.trim();
+      const currentPhone = document.getElementById('phoneNumber').value.trim();
+      const currentLanguage = document.getElementById('languageSelect').value;
+      const currentCurrency = document.getElementById('currencySelect').value;
+      const currentTheme = document.getElementById('themeSelect').value;
+
+      if (!currentName || !currentEmail || !currentPhone) {
+        showStatus('Fill in all personal details before saving.');
+        return;
+      }
+
+      settings.fullName = currentName;
+      settings.emailAddress = currentEmail;
+      settings.phoneNumber = currentPhone;
+      settings.twoFactor = document.getElementById('twoFactorToggle').checked;
+      settings.transactionAlerts = document.getElementById('transactionAlerts').checked;
+      settings.promoAlerts = document.getElementById('promoAlerts').checked;
+      settings.loginAlerts = document.getElementById('loginAlerts').checked;
+      settings.language = currentLanguage;
+      settings.currency = currentCurrency;
+      settings.theme = currentTheme;
+
+      const storedProfile = getStoredProfile() || {};
+      const updatedProfile = {
+        ...storedProfile,
+        name: currentName,
+        fullName: currentName,
+        email: currentEmail,
+        phone: currentPhone,
+        preferredLanguage: currentLanguage,
+        preferredCurrency: currentCurrency,
+        theme: currentTheme,
+        updatedAt: new Date().toISOString(),
+      };
+
+      localStorage.setItem('userProfile', JSON.stringify(updatedProfile));
+      localStorage.setItem('currentUser', JSON.stringify(updatedProfile));
+      showStatus('Profile settings saved successfully.');
+    });
+
+    resetBtn.addEventListener('click', () => {
+      document.getElementById('fullName').value = settings.fullName;
+      document.getElementById('emailAddress').value = settings.emailAddress;
+      document.getElementById('phoneNumber').value = settings.phoneNumber;
+      document.getElementById('twoFactorToggle').checked = settings.twoFactor;
+      document.getElementById('transactionAlerts').checked = settings.transactionAlerts;
+      document.getElementById('promoAlerts').checked = settings.promoAlerts;
+      document.getElementById('loginAlerts').checked = settings.loginAlerts;
+      document.getElementById('languageSelect').value = settings.language;
+      document.getElementById('currencySelect').value = settings.currency;
+      document.getElementById('themeSelect').value = settings.theme;
+      showStatus('Settings restored to the last saved profile.');
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const profileData = JSON.stringify(settings, null, 2);
+      const blob = new Blob([profileData], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'profile-settings.json';
+      anchor.click();
+      URL.revokeObjectURL(url);
+      showStatus('Profile backup downloaded.');
+    });
+  </script>
+</body>
+</html>
